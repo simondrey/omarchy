@@ -56,6 +56,8 @@ $(lua_bind 64 "SUPER + F" "Full screen")
 $(lua_bind 64 "SUPER + S" "Toggle scratchpad")
 $(lua_bind 64 "SUPER + grave" "Toggle scratchpad")
 $(exec_bind 73 "SUPER SHIFT ALT + 0" "Move window silently to workspace 10" "true")
+$(exec_bind 32 "MOD3 + J" "Arrow left" "true")
+$(exec_bind 36 "CTRL MOD3 + K" "Arrow right" "true")
 BINDS
 
 rendered=$(keybindings)
@@ -64,6 +66,12 @@ rendered=$(keybindings)
 grep -q 'SUPER + F  *→ Full screen' <<<"$rendered" ||
   fail "a chord with no alternative renders on its own" "$rendered"
 pass "the keybindings menu renders its entries"
+
+grep -q 'MOD3 + J  *→ Arrow left' <<<"$rendered" ||
+  fail "a standalone MOD3 modifier renders by name" "$rendered"
+grep -q 'CTRL MOD3 + K  *→ Arrow right' <<<"$rendered" ||
+  fail "MOD3 renders by name when combined with another modifier" "$rendered"
+pass "the keybindings menu renders MOD3 by name"
 
 (( $(grep -c '→ Close window$' <<<"$rendered") == 1 )) ||
   fail "an alternative chord joins the row of the first one" "$rendered"

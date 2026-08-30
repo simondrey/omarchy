@@ -82,7 +82,20 @@ build_lua_bind_cache() {
     LUA_BIND_ARG_MAP["$cache_key"]="$arg"
   done < <(
     lua <<'LUA'
-local modifiers = { SHIFT = 1, CTRL = 4, CONTROL = 4, ALT = 8, SUPER = 64 }
+local modifiers = {
+  SHIFT = 1,
+  CAPS = 2,
+  CTRL = 4,
+  CONTROL = 4,
+  ALT = 8,
+  MOD2 = 16,
+  MOD3 = 32,
+  SUPER = 64,
+  WIN = 64,
+  LOGO = 64,
+  MOD4 = 64,
+  MOD5 = 128,
+}
 
 local function split_keys(keys)
   local modmask = 0
@@ -241,25 +254,19 @@ LUA
 }
 
 modmask_to_text() {
-  case "$1" in
-    0)  printf '' ;;
-    1)  printf 'SHIFT' ;;
-    4)  printf 'CTRL' ;;
-    5)  printf 'SHIFT CTRL' ;;
-    8)  printf 'ALT' ;;
-    9)  printf 'SHIFT ALT' ;;
-    12) printf 'CTRL ALT' ;;
-    13) printf 'SHIFT CTRL ALT' ;;
-    64) printf 'SUPER' ;;
-    65) printf 'SUPER SHIFT' ;;
-    68) printf 'SUPER CTRL' ;;
-    69) printf 'SUPER SHIFT CTRL' ;;
-    72) printf 'SUPER ALT' ;;
-    73) printf 'SUPER SHIFT ALT' ;;
-    76) printf 'SUPER CTRL ALT' ;;
-    77) printf 'SUPER SHIFT CTRL ALT' ;;
-    *)  printf '%s' "$1" ;;
-  esac
+  local mask="$1"
+  local index
+  local -a modifier_bits=(64 1 2 4 8 16 32 128)
+  local -a modifier_names=(SUPER SHIFT CAPS CTRL ALT MOD2 MOD3 MOD5)
+  local -a modifiers=()
+
+  for index in "${!modifier_bits[@]}"; do
+    if (( mask & modifier_bits[index] )); then
+      modifiers+=("${modifier_names[index]}")
+    fi
+  done
+
+  printf '%s' "${modifiers[*]}"
 }
 
 # Fetch dynamic keybindings from Hyprland.
@@ -530,7 +537,7 @@ output_binding_records_uncached() {
 
 keybindings_cache_key() {
   {
-    printf 'v13\n'
+    printf 'v14\n'
     hyprctl devices 2>/dev/null | grep -F 'active keymap:'
     hyprctl binds 2>/dev/null
   } | sha256sum | awk '{ print $1 }'
